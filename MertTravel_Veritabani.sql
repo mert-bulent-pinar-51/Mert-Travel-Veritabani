@@ -1317,3 +1317,9 @@ SET STATISTICS IO ON;
 SELECT YerAdi, OrtalamaPuan, GirisUcreti FROM dbo.Yerler WHERE SehirId = 2 AND KategoriId = 5 ORDER BY OrtalamaPuan DESC;
 SET STATISTICS IO OFF;
 GO
+
+-- H) LEFT fonksiyonu
+PRINT N'Q56 - Üye adlarının kısaltılması (LEFT)';
+SELECT TOP (5) Ad, Soyad, CONCAT(LEFT(Ad, 1), N'. ', UPPER(Soyad)) AS KisaAd
+FROM dbo.Uyeler ORDER BY UyeId;
+GO

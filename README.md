@@ -11,7 +11,7 @@ Mert Travel seyahat rehberi web sitesi için hazırladığım veritabanı projes
 ## Veritabanı
 
 - 21 tablo, 25 ilişki
-- 32 sorgu
+- 33 sorgu
 - 5 prosedür, 4 trigger, 4 view, 2 fonksiyon
 
 ## Çalıştırma
