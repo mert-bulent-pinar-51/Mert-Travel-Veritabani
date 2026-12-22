@@ -6,7 +6,6 @@ Mert Travel seyahat rehberi web sitesi için hazırladığım veritabanı projes
 ## Dosyalar
 
 - `MertTravel_Veritabani.sql`: Tablolar, veriler, sorgular, prosedürler ve trigger'lar
-- `MertTravelDB.accdb`: Tabloların ve ilişkilerin Access hali
 
 ## Veritabanı
 

@@ -839,6 +839,124 @@ INSERT INTO dbo.IletisimMesajlari (AdSoyad, Eposta, Konu, Mesaj, GonderimTarihi,
  (N'James Thompson','james.thompson21@outlook.com',N'Antalya itinerary',N'Could you recommend a 5-day itinerary for Antalya with kids aged 6 and 9?','2026-04-07T14:05:00',0),
  (N'Mehmet Kaya','mehmet.kaya2@gmail.com',N'Mardin tur fiyatları',N'Mardin–Midyat kültür turunun güncel fiyatlarını ve dahil olan hizmetleri öğrenmek istiyorum.','2026-04-21T11:20:00',0);
 GO
+-- Ek kayıtlar: her tabloda en az 10 kayıt olması için Çanakkale ve yurt dışı bölgeler
+INSERT INTO dbo.Bolgeler (BolgeAdi) VALUES (N'Avrupa'),(N'Asya'),(N'Amerika');
+
+INSERT INTO dbo.Kategoriler (KategoriKodu, KategoriAdi, Aciklama) VALUES
+ ('ANI', N'Anıtlar ve Şehitlikler', N'Anıtlar, şehitlikler ve tarihî alanlar');
+
+INSERT INTO dbo.Sehirler (PlakaKodu, SehirAdi, BolgeId, Nufus, Enlem, Boylam, EnIyiDonem, Slogan, Aciklama, KapakGorsel, OneCikan)
+SELECT '17', N'Çanakkale', BolgeId, 570499, 40.155300, 26.414200, N'Nisan – Haziran, Eylül – Ekim',
+       N'Tarihin ve boğazın şehri',
+       N'Çanakkale, Marmara Bölgesi''nde yer alan; Truva Antik Kenti, şehitlikleri, boğazı ve adalarıyla tanınan önemli bir turizm şehridir.',
+       N'/img/sehirler/canakkale-kapak.jpg', 0
+FROM dbo.Bolgeler WHERE BolgeAdi = N'Marmara';
+
+DECLARE @SehirId INT = (SELECT SehirId FROM dbo.Sehirler WHERE PlakaKodu = '17');
+
+INSERT INTO dbo.Yerler (SehirId, KategoriId, YerAdi, Ilce, GirisUcreti, OrtZiyaretSuresiDk, UnescoMirasi)
+SELECT @SehirId, k.KategoriId, v.Ad, v.Ilce, v.Ucret, v.Sure, v.Unesco
+FROM (VALUES
+ (1, 'ANT', N'Truva Antik Kenti',            N'Merkez',   500, 150, 1),
+ (2, 'ANT', N'Assos Antik Kenti',            N'Ayvacık',  200, 120, 0),
+ (3, 'TAR', N'Çimenlik Kalesi',              N'Merkez',   100,  90, 0),
+ (4, 'ANI', N'Çanakkale Şehitler Abidesi',   N'Eceabat',    0,  90, 0),
+ (5, 'PLJ', N'Ayazma Plajı',                 N'Bozcaada',   0, 180, 0)
+) v(Sira, Kat, Ad, Ilce, Ucret, Sure, Unesco)
+JOIN dbo.Kategoriler k ON k.KategoriKodu = v.Kat
+ORDER BY v.Sira;
+
+INSERT INTO dbo.Yorumlar (UyeId, YerId, Puan, Baslik, YorumMetni, ZiyaretTarihi, YorumTarihi)
+SELECT v.UyeId, y.YerId, v.Puan, v.Baslik, v.Metin, v.Ziyaret, DATEADD(DAY, 2, CAST(v.Ziyaret AS DATETIME2(0)))
+FROM (VALUES
+ (1,  1, N'Truva Antik Kenti', 5, N'Çok etkileyici', N'Kazı alanı ve müze birlikte gezilince çok anlamlı.', CAST('2026-05-10' AS DATE)),
+ (2,  8, N'Truva Antik Kenti', 4, N'Güzeldi', N'Yazın gölge az, sabah erken gidin.', '2026-06-14'),
+ (3, 21, N'Truva Antik Kenti', 5, N'Harika', N'Rehberle gezince tarihi daha iyi anladık.', '2026-09-05'),
+ (4,  3, N'Assos Antik Kenti', 5, N'Manzara muhteşem', N'Athena Tapınağı''ndan deniz manzarası çok güzel.', '2026-05-22'),
+ (5, 12, N'Assos Antik Kenti', 4, N'Güzel bir gün', N'Yokuş biraz yorucu ama değiyor.', '2026-07-03'),
+ (6, 17, N'Assos Antik Kenti', 4, N'Beğendik', N'Liman kısmında yemek de yedik, keyifliydi.', '2026-08-19'),
+ (7,  5, N'Çimenlik Kalesi', 4, N'Bilgilendirici', N'Müze bölümü güzel düzenlenmiş.', '2026-03-18'),
+ (8, 14, N'Çimenlik Kalesi', 4, N'Güzel', N'Merkeze yakın, yürüyerek gidilebiliyor.', '2026-04-25'),
+ (9, 26, N'Çimenlik Kalesi', 3, N'Fena değil', N'Kısa sürede geziliyor.', '2026-07-11'),
+ (10, 2, N'Çanakkale Şehitler Abidesi', 5, N'Çok duygulandık', N'Herkesin görmesi gereken bir yer.', '2026-03-18'),
+ (11, 7, N'Çanakkale Şehitler Abidesi', 5, N'Anlamlı', N'Çocuklarla gittik, çok etkilendiler.', '2026-04-23'),
+ (12, 10, N'Çanakkale Şehitler Abidesi', 5, N'Mutlaka gidin', N'Çevre düzenlemesi ve manzara çok iyi.', '2026-10-29'),
+ (13, 9, N'Ayazma Plajı', 4, N'Suyu serin', N'Deniz tertemiz ama biraz soğuk.', '2026-07-20'),
+ (14, 15, N'Ayazma Plajı', 5, N'Çok güzel', N'Kumu ve denizi harika.', '2026-08-02'),
+ (15, 24, N'Ayazma Plajı', 4, N'Keyifliydi', N'Hafta sonu kalabalık oluyor.', '2026-08-15')
+) v(Sira, UyeId, Yer, Puan, Baslik, Metin, Ziyaret)
+JOIN dbo.Yerler y ON y.SehirId = @SehirId AND y.YerAdi = v.Yer
+ORDER BY v.Sira;
+
+UPDATE y SET OrtalamaPuan = r.Ort, YorumSayisi = r.Adet
+FROM dbo.Yerler y
+JOIN (SELECT YerId, CAST(AVG(CAST(Puan AS DECIMAL(4,2))) AS DECIMAL(3,2)) AS Ort, COUNT(*) AS Adet FROM dbo.Yorumlar GROUP BY YerId) r ON r.YerId = y.YerId
+WHERE y.SehirId = @SehirId;
+
+INSERT INTO dbo.Oteller (SehirId, OtelAdi, OtelTuru, YildizSayisi, Ilce, Adres, Telefon, Eposta, KurulusYili, OrtalamaPuan, Aciklama) VALUES
+ (@SehirId, N'Çanakkale Kordon Butik Otel', N'Butik Otel', 4, N'Merkez', N'Merkez, Çanakkale / Türkiye', '+90 286 217 10 37',
+  'rezervasyon@canakkalekordonbutikotel.com.tr', 2015, 8.8, N'Kordon boyunda, boğaz manzaralı odaları olan butik otel.');
+DECLARE @OtelId INT = (SELECT OtelId FROM dbo.Oteller WHERE OtelAdi = N'Çanakkale Kordon Butik Otel');
+
+INSERT INTO dbo.OdaTipleri (OtelId, OdaTipiAdi, KapasiteKisi, Metrekare, ManzaraTuru, GecelikFiyat, ToplamOda) VALUES
+ (@OtelId, N'Standart Oda', 2, 31, N'Bahçe / Şehir', 4800, 14),
+ (@OtelId, N'Deluxe Oda',   3, 41, N'Boğaz',         6480, 19),
+ (@OtelId, N'Junior Süit',  3, 55, N'Boğaz',         8640, 24);
+
+INSERT INTO dbo.OtelOlanaklari (OtelId, OlanakId)
+SELECT @OtelId, OlanakId FROM dbo.Olanaklar
+WHERE OlanakAdi IN (N'Ücretsiz Wi-Fi', N'Açık Havuz', N'À la carte Restoran', N'Havalimanı Transferi',
+                    N'Ücretsiz Otopark', N'Evcil Hayvan Kabulü', N'Concierge & Tur Organizasyonu');
+
+INSERT INTO dbo.Rehberler (Ad, Soyad, UzmanlikSehirId, Diller, LisansNo, DeneyimYili, Puan, Telefon) VALUES
+ (N'Serkan', N'Yalçın', @SehirId, N'Türkçe, İngilizce', 'TR-C-70412', 10, 4.7, '+90 541 200 10 10');
+
+INSERT INTO dbo.Turlar (SehirId, YerId, RehberId, TurAdi, TurTipi, SureSaat, KisiBasiFiyat, MaxKatilimci, Dil)
+SELECT @SehirId, y.YerId, r.RehberId, N'Truva ve Şehitlikler Turu', N'Kültür Turu', 8.0, 1700, 20, N'Türkçe / İngilizce'
+FROM dbo.Yerler y JOIN dbo.Rehberler r ON r.UzmanlikSehirId = y.SehirId
+WHERE y.SehirId = @SehirId AND y.YerAdi = N'Truva Antik Kenti';
+
+INSERT INTO dbo.GeziProgramlari (SehirId, Baslik, GunSayisi, Tema, TahminiButce, Aciklama) VALUES
+ (@SehirId, N'Boğazın İki Yakası', 3, N'Tarih & Deniz', 13000, N'Truva, Çimenlik Kalesi, şehitlikler ve Assos''u kapsayan 3 günlük rota.');
+
+INSERT INTO dbo.GeziProgramGunleri (ProgramId, Gun, Sira, YerId, BaslangicSaati, Notlar)
+SELECT gp.ProgramId, v.Gun, v.Sira, y.YerId, v.Saat, v.Nt
+FROM (VALUES
+ (1, 1, N'Truva Antik Kenti',          CAST('09:30' AS TIME(0)), N'Müze ile birlikte gezin'),
+ (1, 2, N'Çimenlik Kalesi',            '15:00', NULL),
+ (2, 1, N'Çanakkale Şehitler Abidesi', '10:00', N'Feribot saatlerine bakın'),
+ (3, 1, N'Assos Antik Kenti',          '10:00', N'Rahat ayakkabı giyin')
+) v(Gun, Sira, Yer, Saat, Nt)
+JOIN dbo.Yerler y ON y.SehirId = @SehirId AND y.YerAdi = v.Yer
+JOIN dbo.GeziProgramlari gp ON gp.SehirId = @SehirId
+ORDER BY v.Gun, v.Sira;
+
+INSERT INTO dbo.Galeri (SehirId, YerId, DosyaYolu, AltMetin, KapakMi)
+SELECT @SehirId, NULL, N'/img/galeri/canakkale-kapak.jpg', N'Çanakkale panoramik şehir manzarası', 1;
+INSERT INTO dbo.Galeri (SehirId, YerId, DosyaYolu, AltMetin)
+SELECT @SehirId, YerId, N'/img/galeri/17/truva-antik-kenti.jpg', N'Truva Antik Kenti - Çanakkale'
+FROM dbo.Yerler WHERE SehirId = @SehirId AND YerAdi = N'Truva Antik Kenti';
+
+INSERT INTO dbo.IletisimMesajlari (AdSoyad, Eposta, Konu, Mesaj, GonderimTarihi, Okundu) VALUES
+ (N'Selin Arslan','selin.arslan9@gmail.com',N'Truva turu',N'Truva ve Şehitlikler Turu hafta sonları da yapılıyor mu?','2026-05-06T13:40:00',1),
+ (N'Anna Schmidt','anna.schmidt17@web.de',N'Hotel question',N'Is breakfast included in the Göreme Cave Palace room price?','2026-06-11T08:25:00',1),
+ (N'Gökhan Yavuz','gokhan.yavuz@example.com',N'Bursa gezi programı',N'Bursa programını iki güne indirmek mümkün mü?','2026-08-17T16:10:00',1),
+ (N'Emily Clarke','emily.clarke22@outlook.com',N'Pamukkale tickets',N'Do we need to buy the Hierapolis tickets in advance?','2026-09-24T10:55:00',0),
+ (N'Deniz Kılıç','deniz.kilic11@gmail.com',N'Üyelik seviyesi',N'Gold üyeliğe geçmek için ne kadar harcama yapmak gerekiyor?','2026-11-12T20:05:00',0);
+
+-- Eklenen kayıtlar log tablosuna yazılır
+INSERT INTO dbo.IslemLoglari (TabloAdi, Islem, KayitId, Aciklama)
+SELECT x.Tablo, 'INSERT', x.Id, CONCAT(N'Yeni kayıt: ', x.Ad)
+FROM (
+    SELECT 1 AS Sira, N'Bolgeler' AS Tablo, BolgeId AS Id, BolgeAdi AS Ad FROM dbo.Bolgeler WHERE BolgeAdi IN (N'Avrupa', N'Asya', N'Amerika')
+    UNION ALL SELECT 2, N'Kategoriler', KategoriId, KategoriAdi FROM dbo.Kategoriler WHERE KategoriKodu = 'ANI'
+    UNION ALL SELECT 3, N'Sehirler', SehirId, SehirAdi FROM dbo.Sehirler WHERE SehirId = @SehirId
+    UNION ALL SELECT 4, N'Yerler', YerId, YerAdi FROM dbo.Yerler WHERE SehirId = @SehirId
+    UNION ALL SELECT 5, N'Oteller', OtelId, OtelAdi FROM dbo.Oteller WHERE OtelId = @OtelId
+    UNION ALL SELECT 6, N'Rehberler', RehberId, CONCAT(Ad, N' ', Soyad) FROM dbo.Rehberler WHERE UzmanlikSehirId = @SehirId
+) x
+ORDER BY x.Sira, x.Id;
+GO
 /* Bölüm 3: index, fonksiyon, view, stored procedure ve trigger tanımları */
 USE MertTravelDB;
 GO
@@ -1236,7 +1354,7 @@ SELECT SehirAdi, Sira, YerAdi, OrtalamaPuan FROM Sirali WHERE Sira <= 3 ORDER BY
 
 PRINT N'Q40 - Şehir ve kategoriye göre yer sayıları (PIVOT)';
 SELECT * FROM (SELECT s.SehirAdi, k.KategoriKodu FROM dbo.Yerler y JOIN dbo.Sehirler s ON s.SehirId = y.SehirId JOIN dbo.Kategoriler k ON k.KategoriId = y.KategoriId) src
-PIVOT (COUNT(KategoriKodu) FOR KategoriKodu IN ([TAR],[ANT],[DIN],[PLJ],[DOG],[TRM],[MUZ],[CAR],[EGL])) p ORDER BY SehirAdi;
+PIVOT (COUNT(KategoriKodu) FOR KategoriKodu IN ([TAR],[ANT],[DIN],[PLJ],[DOG],[TRM],[MUZ],[CAR],[EGL],[ANI])) p ORDER BY SehirAdi;
 GO
 
 -- E) Dahili fonksiyonlar
