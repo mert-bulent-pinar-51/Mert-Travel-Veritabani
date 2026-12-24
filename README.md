@@ -1,6 +1,6 @@
 # Mert Travel Veritabanı
 
-Mert Travel seyahat rehberi web sitesi için hazırladığım veritabanı projesi.
+Mert Travel seyahat rehberi veritabanı projesi.
 İstanbul Arel Üniversitesi, Veritabanı Tasarımı ve Yapısal Sorgulama dersi final ödevi.
 
 ## Dosyalar
